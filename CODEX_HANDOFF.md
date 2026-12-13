@@ -1,0 +1,28 @@
+# Apex Control handoff · 0.2.0 beta
+
+## Start here
+
+Build with ./Scripts/build-app.sh and test with ./Scripts/test.sh. The menu bar app owns a single keyboard. Quit any earlier build before opening a replacement. Settings and saved presets live in Application Support/Apex Control. Development builds are ad hoc signed. Check Input Monitoring again after replacing the executable.
+
+## Evidence and open work
+
+The connected wired 1038:1642 advertised an eight-byte boot keyboard and a 32-byte NKRO keyboard. The baseline had 16 passing tests despite reported failures for both physical effects. The new suite adds callback deduplication, configurable pulse expiry, old lighting JSON, all presets on both layouts, OLED rotation and switch packets. A running instance held the device lock during the packaged probe. Physical behavior remains unverified.
+
+1. Quit the old instance normally. Run the packaged CLI probe and reactive-test with GG closed. Expect two expanding rings and then isolated fading keys. USB success alone cannot establish visibility.
+2. Launch the new app. Test preview clicks without Input Monitoring, Apply & Test, then physical typing with permission. Compare interface count, receiving status and write count. Verify simultaneous keys, re-presses, modifiers, ISO keys, foreground rules, sleep, replug, pause and quit. Never record raw key events. If duplicate pulses appear, compare callback timing using aggregate counts. PressGate merges same-usage callbacks within 12 ms.
+3. Check OLED rotation, media notifications, battery readings, idle blanking, permission denial and firmware menus. GIF playback is capped at 120 frames and 4 fps. CPU/RAM shows busy CPU and an estimate from active, wired and compressed pages. Music metadata depends on the player broadcasting changes.
+4. Verify live switch settings with a restorable profile. Experimental group controls replace all 68 values for the chosen parameter. Confirm sensitivity and thresholds before widening ranges.
+
+## GG coverage and priorities
+
+| Area | Current evidence | Next work |
+|---|---|---|
+| RGB | Renderer and report tests | Physical verification, layered timeline, custom gradients and game events |
+| OLED | Packing and rotation tests | Track progress, keyboard setting readback, activity graphs, GIF timing and higher refresh |
+| Switches | Packet tests | Hardware validation, reusable game configurations, editable Rapid Tap pairs and Protection Mode |
+| Bindings | Base readback and packet tests | Preserve Fn masks and firmware shortcuts, dual actuation and secondary actions |
+| Macros | Local Mac editor and playback | Firmware macro format and editing |
+| Profiles | Application rules, schema 7/8 backup checks | Verified restore procedure before onboard writes |
+| Distribution | Local ad hoc build | Clean-install screenshots, Developer ID signing, notarization and release automation |
+
+See README for public protocol references. Never infer support for wireless or other Apex devices from a matching product name.
