@@ -13,9 +13,23 @@ public enum KeyboardConfigurationError: LocalizedError {
 }
 
 public enum KeyboardConfiguration {
-    public static let analogKeys = Array(UInt8(4)...40) + Array(UInt8(42)...57)
-        + [100] + Array(UInt8(135)...139) + Array(UInt8(224)...231) + [240]
-    static let baseKeys = (analogKeys + [41] + Array(UInt8(58)...69) + Array(UInt8(73)...82)).sorted()
+    public static let analogKeys: [UInt8] = {
+        var keys = Array(UInt8(4)...40)
+        keys.append(contentsOf: 42...57)
+        keys.append(100)
+        keys.append(contentsOf: 135...139)
+        keys.append(contentsOf: 224...231)
+        keys.append(240)
+        return keys
+    }()
+
+    static let baseKeys: [UInt8] = {
+        var keys = analogKeys
+        keys.append(41)
+        keys.append(contentsOf: 58...69)
+        keys.append(contentsOf: 73...82)
+        return keys.sorted()
+    }()
 
     // These are raw Hall threshold pairs for the wired Gen 3. The HID report
     // orders the high threshold before the low threshold.
