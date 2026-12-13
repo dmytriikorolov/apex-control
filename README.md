@@ -62,6 +62,18 @@ In **Profiles**, choose an onboard slot and click **Read Slot**. Supported confi
 
 In **Macros**, record a sequence, adjust or remove strokes, and save it to a Ctrl+Option+1–9 shortcut. **Enable Playback** requests macOS permission. Saved shortcuts play on the Mac in the foreground app. For a firmware macro using the keyboard alone, pause Apex Control and use on-the-fly recording from the Gen 3 product guide.
 
+## Physical keys do not trigger a ripple
+
+If the preview works, check **Lighting → Reactive input**. The app can send RGB frames over USB even when macOS blocks keyboard input. Under **System Settings → Privacy & Security → Input Monitoring**, enable the exact copy of Apex Control you launch. If a rebuilt app still reports missing permission, remove its old entry and add the current app. Quit and reopen when prompted. Select Deep Ocean and apply it. Physical presses should change the status to receiving and increase the pulse-frame count.
+
+For a two-minute check, quit the app and run the following from the project directory with a reactive effect already applied.
+
+```sh
+open -g --stdout "$PWD/build/lighting-check.log" "$PWD/build/Apex Control.app" --args --diagnose-lighting
+```
+
+This sends one synthetic pulse and writes periodic connection, permission, interface and frame counts to `build/lighting-check.log`. No key identities are included. A rising pulse count on startup verifies USB transfers. Check for `input=receivingKeys` after physically pressing a key.
+
 ## Diagnostics
 
 Quit Apex Control before running exclusive hardware diagnostics from its bundle.

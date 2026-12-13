@@ -133,6 +133,24 @@ final class Controller: ObservableObject {
                 self?.hardware.shutdown()
             }.store(in: &tokens)
         refresh()
+        if CommandLine.arguments.contains("--diagnose-lighting") {
+            diagnoseLighting()
+        }
+    }
+
+    /// Opt-in, bounded diagnostics. Never print key usages, profile names or typed text.
+    private func diagnoseLighting() {
+        for delay in [1, 4, 8, 15, 30, 60, 90, 120] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(delay)) { [weak self] in
+                guard let self else { return }
+                let line = "USB=\(self.identity != nil) input=\(self.reactiveInputStatus) " +
+                    "interfaces=\(self.interfaces) writes=\(self.frames) pulseFrames=\(self.animatedFrames)\n"
+                FileHandle.standardOutput.write(Data(line.utf8))
+                if delay == 1, self.settings.lightingEnabled, self.activeProfile.lighting.effect.reactive {
+                    self.hardware.lightKey(4)
+                }
+            }
+        }
     }
 
     func requestInputAccess() {
