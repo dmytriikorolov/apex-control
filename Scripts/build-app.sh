@@ -16,9 +16,14 @@ mkdir -p "$candidate/Contents/MacOS" "$candidate/Contents/Resources"
 cp Scripts/Info.plist "$candidate/Contents/Info.plist"
 cp Scripts/Apex.icns "$candidate/Contents/Resources/"
 cp "$binary_dir/ApexControl" "$binary_dir/apexctl" "$candidate/Contents/MacOS/"
-codesign --force --sign - --identifier com.apexcontrol.cli "$candidate/Contents/MacOS/apexctl"
-codesign --force --sign - "$candidate"
+identity=${APEX_SIGN_IDENTITY:--}
+codesign --force --sign "$identity" --identifier com.apexcontrol.cli "$candidate/Contents/MacOS/apexctl"
+codesign --force --sign "$identity" "$candidate"
 codesign --verify --strict --deep "$candidate"
+if [ "$identity" = "-" ] && [ -e "$app" ] &&
+    ! cmp -s "$app/Contents/MacOS/ApexControl" "$candidate/Contents/MacOS/ApexControl"; then
+    printf '%s\n' 'Ad hoc signature changed. If physical input stops, remove the old Apex Control entry from Input Monitoring, add this build and reopen the app.' >&2
+fi
 if [ -e "$app" ]; then mv "$app" "$staging/previous.app"; fi
 if ! mv "$candidate" "$app"; then
     if [ -e "$staging/previous.app" ]; then mv "$staging/previous.app" "$app"; fi

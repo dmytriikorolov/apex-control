@@ -15,7 +15,7 @@ cd apex-control
 open "build/Apex Control.app"
 ```
 
-The build script signs locally with an ad hoc signature. No Developer ID or notarized download is included. Quit any earlier copy before launching a replacement. Recheck Input Monitoring after an update.
+The build script signs locally with an ad hoc signature. No Developer ID or notarized download is included. Quit any earlier copy before launching a replacement. Recheck Input Monitoring after an update. A previous build can still appear enabled even when macOS rejects the new signature. Remove the old entry and add the rebuilt app if needed. Developers with a valid Apple signing certificate can set `APEX_SIGN_IDENTITY` to the same signing identity across builds.
 
 
 Open `build/Apex Control.app`, or run `./Scripts/build-app.sh` from the project directory to rebuild. The build uses Swift 6 Command Line Tools and targets macOS 14 or newer. Keep the app at a stable path after installing hooks, since their commands point to its bundled executable.
