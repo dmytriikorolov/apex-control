@@ -5,6 +5,7 @@ import IOKit
 final class HardwareWriter {
     struct State {
         var frames: Int = 0
+        var animatedFrames: Int = 0
         let identity: String?
         let error: String?
         let needsInputAccess: Bool
@@ -12,6 +13,7 @@ final class HardwareWriter {
 
     private let queue = DispatchQueue(label: "Apex Control USB")
     private var frames = 0
+    private var animatedFrames = 0
     private var device: ApexHID?
     private var oledRefresh = OLEDRefresh()
     private var lastColors: [UInt8: RGB]?
@@ -66,17 +68,28 @@ final class HardwareWriter {
             let needsInputAccess: Bool
             if case .inputAccess? = self.error as? ApexError { needsInputAccess = true }
             else { needsInputAccess = false }
-            let state = State(frames: self.frames, identity: self.device?.identity, error: self.error?.localizedDescription,
+            let state = State(frames: self.frames, animatedFrames: self.animatedFrames, identity: self.device?.identity, error: self.error?.localizedDescription,
                               needsInputAccess: needsInputAccess)
             DispatchQueue.main.async { completion(state) }
         }
     }
 
-    func lightKey(_ pulse: LightingPulse) {
+    func lightKey(_ key: UInt8) {
         queue.async {
             guard self.lighting?.effect.reactive == true, let device = self.device else { return }
             let wasIdle = self.pulses.isEmpty
-            self.pulses.append(pulse)
+            if wasIdle {
+                // A firmware overlay or another RGB client can displace direct mode.
+                do { try device.beginLighting() }
+                catch {
+                    self.error = error
+                    self.dropConnection()
+                    return
+                }
+                self.lastColors = nil
+            }
+            // Start the hardware animation after pending USB work has completed.
+            self.pulses.append(LightingPulse(key: key, time: ProcessInfo.processInfo.systemUptime))
             if self.pulses.count > 24 { self.pulses.removeFirst(self.pulses.count - 24) }
             if wasIdle { self.sendAnimationFrame(on: device) }
         }
@@ -123,6 +136,7 @@ final class HardwareWriter {
         oledRefresh.reset()
         lastColors = nil
         frames = 0
+        animatedFrames = 0
         lastLightingSend = 0
         pulses = []
         lightingActive = false
@@ -133,6 +147,7 @@ final class HardwareWriter {
         timer?.cancel()
         timer = nil
         pulses = []
+        lastColors = nil
         guard lighting != nil else {
             if lightingActive { try device.releaseLighting() }
             lightingActive = false
@@ -175,6 +190,7 @@ final class HardwareWriter {
         if lastColors != colors || now - lastLightingSend >= 0.25 {
             try device.light(colors)
             frames &+= 1
+            if !pulses.isEmpty { animatedFrames &+= 1 }
             lastColors = colors
             lastLightingSend = now
         }

@@ -37,6 +37,8 @@ final class Controller: ObservableObject {
     @Published var notice: String?
     @Published var interfaces = 0
     @Published var frames = 0
+    @Published var animatedFrames = 0
+    @Published var ggRunning = false
     @Published var lightingDraft = Lighting()
     @Published private(set) var savedPresets: [SavedLightingPreset] = []
     @Published private(set) var lightingPulses: [LightingPulse] = []
@@ -69,6 +71,7 @@ final class Controller: ObservableObject {
     }
     @Published var focusStart: Date?
     private var previewingLighting = false
+    private var hardwarePreview = LightingPreview()
     private var displayedSignature: [String] = []
     private var tokens: [AnyCancellable] = []
     @Published private var foregroundID: String?
@@ -181,12 +184,23 @@ final class Controller: ObservableObject {
 
     func setLightingPreview(_ showing: Bool) {
         previewingLighting = showing
-        if !showing { lightingPulses = [] }
+        if !showing {
+            lightingPulses = []
+            hardwarePreview = LightingPreview()
+        }
         updateReactiveInput()
     }
 
     func previewLightingKey(_ key: UInt8) {
-        receiveLightingPulse(key: key, at: ProcessInfo.processInfo.systemUptime, hardware: false)
+        let now = ProcessInfo.processInfo.systemUptime
+        let live = settings.lightingEnabled && !usingKeyboardControls && identity != nil
+        if live {
+            hardwarePreview.click(lightingDraft, at: now)
+            // Queue the draft before its first pulse. Polls keep the same design
+            // until the last click expires, then restore the active profile.
+            refresh()
+        }
+        receiveLightingPulse(key: key, at: now, hardware: live)
     }
 
     func testReactiveLighting() {
@@ -210,7 +224,7 @@ final class Controller: ObservableObject {
             active.append(pulse)
             lightingPulses = Array(active.suffix(24))
         }
-        if sendToHardware { hardware.lightKey(pulse) }
+        if sendToHardware { hardware.lightKey(key) }
     }
 
     private func updateReactiveInput() {
@@ -225,6 +239,9 @@ final class Controller: ObservableObject {
         }
         let count = reactiveInput.interfaceCount
         if count != interfaces { interfaces = count }
+        let conflict = active && !NSRunningApplication.runningApplications(
+            withBundleIdentifier: "com.steelseries.SteelSeries-GG").isEmpty
+        if conflict != ggRunning { ggRunning = conflict }
         if status != reactiveInputStatus { reactiveInputStatus = status }
     }
 
@@ -239,8 +256,9 @@ final class Controller: ObservableObject {
         } else {
             appliedLightingProfile = nil
         }
+        hardwarePreview = LightingPreview()
         settings = updated
-        refresh()
+        refresh(restoreOverrides: true)
     }
 
     func importImage(_ url: URL) {
@@ -422,10 +440,13 @@ final class Controller: ObservableObject {
         let blank = settings.idleBlank == true &&
             min(CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .keyDown),
                 CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .mouseMoved)) > 300
+        let lighting = hardwarePreview.resolve(
+            applied: settings.lightingEnabled && !usingKeyboardControls ? activeProfile.lighting : nil, at: now)
         hardware.update(oled: settings.oledEnabled && !usingKeyboardControls ? (blank ? OLED() : frame) : nil,
-                        lighting: settings.lightingEnabled && !usingKeyboardControls ? activeProfile.lighting : nil,
+                        lighting: lighting,
                         keys: keys, keyboardControls: usingKeyboardControls,
                         restoreOverrides: restoreOverrides) { [weak self] result in
+            if self?.animatedFrames != result.animatedFrames { self?.animatedFrames = result.animatedFrames }
             if self?.frames != result.frames { self?.frames = result.frames }
             if result.identity != self?.identity {
                 self?.identity = result.identity

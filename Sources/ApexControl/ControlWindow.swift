@@ -424,6 +424,28 @@ private struct LightingControls: View {
                 Button("Reset") { model.lightingDraft = saved.lighting }
             }
             LabeledContent("Active lighting", value: activeLighting)
+            if model.lightingDraft.effect.reactive {
+                Text(model.settings.lightingEnabled && !model.usingKeyboardControls && model.identity != nil
+                     ? "Click a key to test on the keyboard. Apply to keep the effect for typing."
+                     : "Preview only. Enable app lighting and connect the keyboard to test the LEDs.")
+                    .foregroundStyle(muted)
+                if model.ggRunning {
+                    Label("SteelSeries GG is running. If the LEDs stay still, quit GG and apply again.",
+                          systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                }
+                HStack {
+                    Button("Apply & Test on Keyboard") { model.testReactiveLighting() }
+                        .disabled(model.usingKeyboardControls || model.identity == nil)
+                    Spacer()
+                    Text("\(model.interfaces) inputs · \(model.animatedFrames) pulse frames · \(model.frames) writes")
+                        .foregroundStyle(muted).monospacedDigit()
+                }
+                SettingRow("Reactive input", detail: reactiveInputDetail) {
+                    if model.reactiveInputStatus == .needsPermission {
+                        Button("Enable Keyboard Input…") { model.enableReactiveInput() }
+                    }
+                }
+            }
             HStack {
                 Picker("Effect", selection: $model.lightingDraft.effect) {
                     ForEach(Lighting.Effect.allCases, id: \.self) { Text($0.rawValue).tag($0) }
@@ -450,20 +472,9 @@ private struct LightingControls: View {
             }
             if model.lightingDraft.effect.reactive {
                 Divider()
-                SettingRow("Reactive input", detail: reactiveInputDetail) {
-                    if model.reactiveInputStatus == .needsPermission {
-                        Button("Enable Keyboard Input…") { model.enableReactiveInput() }
-                    }
-                }
                 adjustment("Background", \.background, 0.08, 0...0.8)
                 adjustment("Fade (sec)", \.duration, 1.2, 0.3...4)
                 if model.lightingDraft.effect == .ripple { adjustment("Ring width", \.width, 1.7, 0.5...4) }
-                HStack {
-                    Button("Apply & Test on Keyboard") { model.testReactiveLighting() }
-                        .disabled(model.usingKeyboardControls || model.identity == nil)
-                    Spacer()
-                    Text("\(model.interfaces) input interfaces · \(model.frames) RGB writes").foregroundStyle(muted)
-                }
             }
             if model.lightingDraft.effect.animated && model.lightingDraft.effect != .keyFade {
                 adjustment("Speed", \.speed, 1, 0.25...3)

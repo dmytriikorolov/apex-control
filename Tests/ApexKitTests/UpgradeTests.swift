@@ -61,3 +61,31 @@ struct UpgradeTests {
         #expect(Array(KeyboardConfiguration.rapidTrigger(false, overrides: [4:true]).prefix(7)) == [0x38,0x62,68,4,2,5,0])
     }
 }
+
+extension UpgradeTests {
+    @Test func previewClicksReachRGBAndRestoreTheProfile() throws {
+        for preset in [LightingPreset.ocean, .keyFade] {
+            var preview = LightingPreview()
+            let applied = LightingPreset.studio.lighting(keys: Key.ansi)
+            let draft = preset.lighting(keys: Key.ansi)
+            preview.click(draft, at: 2)
+            let resolved = preview.resolve(applied: applied, at: 2)
+            let design = try #require(resolved)
+            #expect(design == draft)
+            let pulse = LightingPulse(key: 4, time: 2)
+            let start = design.frame(keys: Key.ansi, elapsed: 0, pulses: [pulse], at: 2)
+            let next = design.frame(keys: Key.ansi, elapsed: 0.25, pulses: [pulse], at: 2.25)
+            #expect(Reports.lighting(start) != Reports.lighting(next))
+            preview.click(draft, at: 2.5)
+            let active = preview.resolve(applied: applied, at: 2 + draft.lifetime)
+            #expect(active == draft)
+            let restored = preview.resolve(applied: applied, at: 2.5 + draft.lifetime)
+            #expect(restored == applied)
+            preview.click(draft, at: 8)
+            let paused = preview.resolve(applied: nil, at: 8)
+            let resumed = preview.resolve(applied: applied, at: 8.1)
+            #expect(paused == nil)
+            #expect(resumed == applied)
+        }
+    }
+}

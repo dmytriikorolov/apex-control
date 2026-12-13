@@ -2,7 +2,7 @@
 
 A native macOS utility for the wired SteelSeries Apex Pro TKL Gen 3, USB `1038:1642`. It runs in the menu bar and talks directly to the keyboard's vendor HID interface.
 
-**0.2.0 source beta** · macOS 14+ · Swift 6 · [MIT](LICENSE) · [Coverage and roadmap](CODEX_HANDOFF.md)
+**0.2.1 source beta** · macOS 14+ · Swift 6 · [MIT](LICENSE) · [Coverage and roadmap](CODEX_HANDOFF.md)
 
 Apex Control is an independent project. Only the wired TKL Gen 3 is targeted. Close SteelSeries GG before testing live effects.
 
@@ -42,7 +42,7 @@ Explore 19 presets including Deep Ocean, Sakura, Cyberpunk, Northern Lights, Mat
 
 Choose one to preview it, then adjust the effect, colors, or brightness before applying. **Save Preset…** stores your current effect, colors, brightness, and per-key paint under a name. **Load Preset** restores it into the editor. **Apply Lighting** saves the profile you are editing and uses it for live RGB. If another profile is linked to the foreground app, the manual choice lasts until you switch to a different app outside Apex Control.
 
-**Water ripple** sends rings out from each pressed key. **Key fade** lights just the key you press. **Aurora** and **Comet** animate without input. Click keys in the preview to try the reactive effects. Use **Apply & Test on Keyboard** to save the draft and send a synthetic strike. Adjust background, fade duration, ripple width and speed for contrast. For physical typing, enable **Input Monitoring** from the Lighting page. Reactive lighting listens only to the Apex keyboard while an applied effect, the lighting preview or the optional typing widget needs it. It keeps temporary key positions in memory and does not save what you type. **Use Onboard Lighting** gives RGB control back to the keyboard. Local profiles can be linked to the foreground app or imported and exported as JSON.
+**Water ripple** sends rings out from each pressed key. **Key fade** lights just the key you press. **Aurora** and **Comet** animate without input. With app lighting enabled, click a preview key to send a pulse to the physical keyboard as well. Unsaved effects revert to the applied profile after the last pulse expires. When disconnected, paused or using onboard lighting, clicks stay on screen. The pulse counter tracks successful USB frames while a pulse is active. If the count rises but LEDs stay still, quit SteelSeries GG and apply again. Use **Apply & Test on Keyboard** to save the draft and send a synthetic strike. Adjust background, fade duration, ripple width and speed for contrast. For physical typing, enable **Input Monitoring** from the Lighting page. Reactive lighting listens only to the Apex keyboard while an applied effect, the lighting preview or the optional typing widget needs it. It keeps temporary key positions in memory and does not save what you type. **Use Onboard Lighting** gives RGB control back to the keyboard. Local profiles can be linked to the foreground app or imported and exported as JSON.
 
 ## Enable agent status
 

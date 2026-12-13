@@ -1,8 +1,12 @@
-# Apex Control handoff · 0.2.0 beta
+# Apex Control handoff · 0.2.1 beta
 
 ## Start here
 
 Build with ./Scripts/build-app.sh and test with ./Scripts/test.sh. The menu bar app owns a single keyboard. Quit any earlier build before opening a replacement. Settings and saved presets live in Application Support/Apex Control. Development builds are ad hoc signed. Check Input Monitoring again after replacing the executable.
+
+## Reactive lighting follow-up
+
+Preview clicks previously passed hardware=false. With app lighting enabled, the controller now queues the selected design before the USB pulse and restores the active profile on expiry. Apply reasserts direct lighting mode. The writer also reacquires direct mode after idle and timestamps each pulse on its own queue. Check the pulse-frame count separately from periodic idle writes. GG was running during diagnosis, but interference has not been established.
 
 ## Evidence and open work
 

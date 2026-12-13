@@ -252,3 +252,22 @@ public struct Preferences: Codable, Equatable {
         try JSONEncoder().encode(self).write(to: url, options: .atomic)
     }
 }
+
+/// Only an explicit preview click may temporarily replace the applied RGB design.
+public struct LightingPreview {
+    private var temporary: Lighting?
+    private var expires: TimeInterval = 0
+
+    public init() {}
+
+    public mutating func click(_ draft: Lighting, at now: TimeInterval) {
+        guard draft.effect.reactive else { return }
+        temporary = draft
+        expires = now + draft.lifetime
+    }
+
+    public mutating func resolve(applied: Lighting?, at now: TimeInterval) -> Lighting? {
+        if applied == nil || now >= expires { temporary = nil }
+        return temporary ?? applied
+    }
+}
