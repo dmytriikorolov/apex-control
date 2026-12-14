@@ -215,12 +215,30 @@ public struct Preferences: Codable, Equatable {
     }
 
     public var rotation: [Display]?
+    public var rotationPaused: Bool?
+
+    public var rotating: Bool {
+        rotationPaused != true && rotation?.isEmpty == false
+    }
+
+    public mutating func selectDisplay(_ mode: Display) {
+        display = mode
+        if rotating { rotationPaused = true }
+    }
+
+    public mutating func importImage(at url: URL) throws {
+        let frames = try OLED.images(at: url).map(\.bytes)
+        image = frames.first
+        animation = frames.count > 1 ? frames : nil
+        selectDisplay(.image)
+    }
+
     public var interval: Int?
     public var overlays: Bool?
     public var idleBlank: Bool?
 
     public func widget(at uptime: TimeInterval) -> Display {
-        guard let rotation, !rotation.isEmpty else { return display }
+        guard rotating, let rotation else { return display }
         return rotation[Int(max(0, uptime)) / min(60, max(3, interval ?? 10)) % rotation.count]
     }
 

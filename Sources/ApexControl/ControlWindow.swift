@@ -166,9 +166,16 @@ private struct OLEDControls: View {
                 }
                 Divider()
                 SettingRow("Display mode") {
-                    Picker("Display mode", selection: $model.settings.display) {
+                    Picker("Display mode", selection: Binding(
+                        get: { model.settings.display }, set: model.selectDisplay)) {
                         ForEach(Preferences.Display.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                     }.labelsHidden().frame(width: 180)
+                }
+                SettingRow("OLED image", detail: imageHint) {
+                    Button("Choose Image…") { chooseImage() }
+                    if model.settings.image != nil && (model.settings.display != .image || model.settings.rotating) {
+                        Button("Show Image") { model.selectDisplay(.image) }
+                    }
                 }
                 if model.settings.display == .focus {
                     SettingRow("25 min focus · 5 min break") {
@@ -189,12 +196,7 @@ private struct OLEDControls: View {
                 Toggle("Blank after 5 minutes without typing or pointer movement", isOn: Binding(
                     get: { model.settings.idleBlank ?? false }, set: { model.settings.idleBlank = $0 }))
                 rotation
-                if model.settings.display == .image {
-                    Divider()
-                    SettingRow("Image") {
-                        Button("Choose Image…") { chooseImage() }
-                    }
-                } else {
+                if model.settings.display != .image {
                     Divider()
                     SettingRow("Input language", detail: "Follows the active macOS input source.") {
                         Text(model.language).font(.system(.body, design: .monospaced))
@@ -229,14 +231,28 @@ private struct OLEDControls: View {
         }
     }
 
+    private var imageHint: String {
+        if model.usingKeyboardControls { return "Resume Apex Control to show the image on the keyboard." }
+        if !model.settings.oledEnabled { return "Turn on Live display to show the image on the keyboard." }
+        if model.settings.rotating { return "Choosing an image pauses rotation and keeps your widget list." }
+        return "Images fit the 128 × 40 monochrome display."
+    }
+
     private var rotation: some View {
         let widgets = model.settings.rotation ?? []
-        return DisclosureGroup(widgets.isEmpty ? "Rotate widgets" : "Rotation active · \(widgets.count) widgets") {
+        let label = model.settings.rotating ? "Rotation active" : "Rotation paused"
+        return DisclosureGroup(widgets.isEmpty ? "Rotate widgets" : "\(label) · \(widgets.count) selected") {
             VStack(alignment: .leading) {
-                Text("Checked widgets replace the fixed display mode. Uncheck all to stop.").foregroundStyle(muted)
+                if !widgets.isEmpty {
+                    Button(model.settings.rotating ? "Pause Rotation" : "Resume Rotation") {
+                        model.settings.rotationPaused = model.settings.rotating
+                    }
+                }
+                Text("Choosing a fixed display mode pauses rotation.").foregroundStyle(muted)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), alignment: .leading)]) {
                     ForEach(Preferences.Display.allCases, id: \.self) { widget in
                         Toggle(widget.rawValue, isOn: Binding(get: { widgets.contains(widget) }, set: { on in
+                            if widgets.isEmpty { model.settings.rotationPaused = false }
                             model.settings.rotation = on ? widgets + [widget] : widgets.filter { $0 != widget }
                         }))
                     }

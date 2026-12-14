@@ -64,8 +64,26 @@ public struct OLED: Equatable, Sendable {
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, index, options) else {
             throw CocoaError(.fileReadCorruptFile)
         }
+        let scale = min(128.0 / Double(image.width), 40.0 / Double(image.height))
+        if scale > 1 {
+            // Rasterize at native resolution first. Core Graphics can smear a
+            // single-row image across the entire destination when scaling up.
+            let original = render { context in
+                context.draw(image, in: CGRect(x: 0, y: Self.height - image.height,
+                                               width: image.width, height: image.height))
+            }
+            var fitted = OLED()
+            let w = min(Self.width, max(1, Int((Double(image.width) * scale).rounded())))
+            let h = min(Self.height, max(1, Int((Double(image.height) * scale).rounded())))
+            for y in 0..<h {
+                for x in 0..<w {
+                    fitted[(Self.width - w) / 2 + x, (Self.height - h) / 2 + y] =
+                        original[x * image.width / w, y * image.height / h]
+                }
+            }
+            return fitted
+        }
         return render { context in
-            let scale = min(128.0 / Double(image.width), 40.0 / Double(image.height))
             let width = Double(image.width) * scale
             let height = Double(image.height) * scale
             context.interpolationQuality = .high

@@ -1,5 +1,10 @@
 # Changes
 
+## 0.2.2 beta
+
+- Choose an image directly on the OLED page. Fixed display choices pause rotation without losing the widget list.
+- Preserve pixel edges when enlarging small OLED artwork.
+
 ## 0.2.1 beta
 
 - Send reactive preview clicks to the connected keyboard while app lighting is enabled. Restore the original design automatically.

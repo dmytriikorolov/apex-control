@@ -66,7 +66,7 @@ final class Controller: ObservableObject {
     private var pressCounts: [Int: Int] = [:]
     private var typingEnabled: Bool {
         guard settings.oledEnabled, !usingKeyboardControls else { return false }
-        if let rotation = settings.rotation, !rotation.isEmpty { return rotation.contains(.typing) }
+        if settings.rotating { return settings.rotation?.contains(.typing) == true }
         return settings.display == .typing
     }
     @Published var focusStart: Date?
@@ -119,7 +119,7 @@ final class Controller: ObservableObject {
                 .receive(on: RunLoop.main)
                 .sink { [weak self] notification in
                     guard let self, self.settings.oledEnabled, !self.usingKeyboardControls,
-                          (self.settings.rotation?.contains(.music) == true || self.settings.display == .music),
+                          (self.settings.rotating ? self.settings.rotation?.contains(.music) == true : self.settings.display == .music),
                           let info = notification.userInfo else { return }
                     self.track = info["Player State"] as? String == "Playing" ?
                         String((info["Name"] as? String ?? "").prefix(80)) : ""
@@ -279,13 +279,20 @@ final class Controller: ObservableObject {
         refresh(restoreOverrides: true)
     }
 
+    func selectDisplay(_ mode: Preferences.Display) {
+        settings.selectDisplay(mode)
+        overlayUntil = 0
+        refresh()
+    }
+
     func importImage(_ url: URL) {
         do {
-            let frames = try OLED.images(at: url).map(\.bytes)
-            settings.animation = frames.count > 1 ? frames : nil
-            settings.image = frames.first
-            settings.display = .image
-        } catch { notice = error.localizedDescription }
+            var updated = settings
+            try updated.importImage(at: url)
+            settings = updated
+            overlayUntil = 0
+            refresh()
+        } catch { notice = "Couldn't load the OLED image. " + error.localizedDescription }
     }
 
     func importProfile(_ url: URL) {

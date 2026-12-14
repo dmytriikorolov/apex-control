@@ -2,7 +2,7 @@
 
 A native macOS utility for the wired SteelSeries Apex Pro TKL Gen 3, USB `1038:1642`. It runs in the menu bar and talks directly to the keyboard's vendor HID interface.
 
-**0.2.1 source beta** · macOS 14+ · Swift 6 · [MIT](LICENSE) · [Coverage and roadmap](CODEX_HANDOFF.md)
+**0.2.2 source beta** · macOS 14+ · Swift 6 · [MIT](LICENSE) · [Coverage and roadmap](CODEX_HANDOFF.md)
 
 Apex Control is an independent project. Only the wired TKL Gen 3 is targeted. Close SteelSeries GG before testing live effects.
 
@@ -24,7 +24,9 @@ Apex Control starts in the menu bar. Click its keyboard icon and choose **Open A
 
 ## OLED
 
-Choose a fixed widget or expand **Rotate widgets** to cycle selected views every 3–60 seconds. Clear the selection to return to a single widget. Turn off **Live display** to release the OLED.
+Choose a fixed widget or expand **Rotate widgets** to cycle selected views every 3–60 seconds. Choosing a fixed mode pauses rotation and keeps the selected widgets. Expand the rotation controls and click **Resume Rotation** to return to the cycle.
+
+For a static image, turn on **Live display** and click **Choose Image…** on the OLED page. Selecting a file applies it immediately. **Show Image** returns to the saved image without reopening the file. If the keyboard is in control, resume Apex Control first. Turn off **Live display** to release the OLED.
 
 - Show your keyboard language with agent status, custom text, a clock, calendar or active Mac profile. Override the language label per input source.
 - Start a 25-minute focus session followed by a five-minute break. The timer resets when the app quits.

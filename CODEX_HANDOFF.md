@@ -1,8 +1,12 @@
-# Apex Control handoff · 0.2.1 beta
+# Apex Control handoff · 0.2.2 beta
 
 ## Start here
 
 Build with ./Scripts/build-app.sh and test with ./Scripts/test.sh. The menu bar app owns a single keyboard. Quit any earlier build before opening a replacement. Settings and saved presets live in Application Support/Apex Control. Development builds are ad hoc signed. Check Input Monitoring again after replacing the executable.
+
+## OLED fixed display
+
+A single selected rotation widget previously overrode every fixed display choice. Selecting a fixed display or importing an image now pauses rotation without clearing the list. Existing settings without rotationPaused retain their prior behavior. Import leaves hardware handoff and Live display untouched. Test image replacement, resume rotation and a cold launch with a saved image.
 
 ## Reactive lighting follow-up
 
